@@ -21,8 +21,8 @@
 </head>
 <body>
   <div id="fallback" class="fallback">
-    <p>Popup was blocked. Click below to open.</p>
-    <button id="launchBtn" type="button">Launch</button>
+    <p>Popups are blocked in this browser.</p>
+    <button id="launchBtn" type="button">Open</button>
   </div>
 
   <script>
@@ -30,13 +30,17 @@
       const targetUrl = "https://clients-kahoot.x-network.lol";
       const decoyUrl = "https://www.google.com";
       const decoyTitle = "New Tab";
+      let launched = false;
 
-      function openCloaked() {
+      function autoLaunch() {
+        if (launched) return true;
+
         const win = window.open("about:blank", "_blank");
         if (!win || win.closed || typeof win.document === "undefined") {
           return false;
         }
 
+        launched = true;
         const doc = win.document;
         doc.title = decoyTitle;
         doc.body.style.margin = "0";
@@ -53,19 +57,23 @@
         iframe.referrerPolicy = "no-referrer";
 
         doc.body.appendChild(iframe);
-
-        // Replace the launcher tab so it doesn't stay visible or in back-history
         window.location.replace(decoyUrl);
         return true;
       }
 
-      document.getElementById("launchBtn").addEventListener("click", openCloaked);
-
-      window.addEventListener("DOMContentLoaded", function () {
-        if (!openCloaked()) {
-          document.getElementById("fallback").classList.add("show");
+      document.getElementById("launchBtn").addEventListener("click", function () {
+        if (autoLaunch()) {
+          document.getElementById("fallback").classList.remove("show");
         }
       });
+
+      if (!autoLaunch()) {
+        window.addEventListener("DOMContentLoaded", function () {
+          if (!autoLaunch()) {
+            document.getElementById("fallback").classList.add("show");
+          }
+        });
+      }
     })();
   </script>
 </body>
