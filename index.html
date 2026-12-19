@@ -1,77 +1,72 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>New Tab</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #111;
-  color: white;
-  font-family: system-ui, sans-serif;
-}
-
-.container {
-  text-align: center;
-  padding: 24px;
-}
-
-button {
-  padding: 13px 25px;
-  border: none;
-  border-radius: 8px;
-  background: #8ab4ff;
-  color: #111;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:active {
-  transform: scale(.96);
-}
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%; margin: 0; background: #111; color: #fff;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+  .fallback { display: none; flex-direction: column; gap: 12px; padding: 24px; }
+  .fallback.show { display: flex; }
+  button {
+    padding: 10px 18px; border: 0; border-radius: 6px; background: #8ab4ff;
+    color: #111; font-weight: 600; font-size: 14px; cursor: pointer;
+  }
 </style>
 </head>
-
 <body>
+  <div id="fallback" class="fallback">
+    <p>Popup was blocked. Click below to open.</p>
+    <button id="launchBtn" type="button">Launch</button>
+  </div>
 
-<div class="container">
-  <h2>Welcome</h2>
-  <p>Click below to launch.</p>
-  <button id="launchBtn">Launch</button>
-</div>
+  <script>
+    (function () {
+      const targetUrl = "https://clients-kahoot.x-network.lol";
+      const decoyUrl = "https://www.google.com";
+      const decoyTitle = "New Tab";
 
-<script>
-const targetUrl =
-  "https://clients-kahoot.x-network.lol";
+      function openCloaked() {
+        const win = window.open("about:blank", "_blank");
+        if (!win || win.closed || typeof win.document === "undefined") {
+          return false;
+        }
 
-document.getElementById("launchBtn")
-.addEventListener("click", () => {
+        const doc = win.document;
+        doc.title = decoyTitle;
+        doc.body.style.margin = "0";
+        doc.body.style.height = "100vh";
+        doc.body.style.overflow = "hidden";
 
-  const newTab = window.open(
-    targetUrl,
-    "_blank",
-    "noopener,noreferrer"
-  );
+        const iframe = doc.createElement("iframe");
+        iframe.src = targetUrl;
+        iframe.style.width = "100%";
+        iframe.style.height = "100%";
+        iframe.style.border = "0";
+        iframe.style.display = "block";
+        iframe.allow = "fullscreen; clipboard-read; clipboard-write";
+        iframe.referrerPolicy = "no-referrer";
 
-  if (!newTab) {
-    window.location.href = targetUrl;
-  }
+        doc.body.appendChild(iframe);
 
-});
-</script>
+        // Replace the launcher tab so it doesn't stay visible or in back-history
+        window.location.replace(decoyUrl);
+        return true;
+      }
 
+      document.getElementById("launchBtn").addEventListener("click", openCloaked);
+
+      window.addEventListener("DOMContentLoaded", function () {
+        if (!openCloaked()) {
+          document.getElementById("fallback").classList.add("show");
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
